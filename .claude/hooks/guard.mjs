@@ -42,9 +42,9 @@ if (tool === 'Bash' && SCRIPT_MV.test(cmd) && !/[;&|`<>\n]|\$\(/.test(cmd)) proc
 // 1. Qualquer referência a arquivo de captura de rede.
 if (/\.har\b/i.test(blob) || /\bsoap(action)?\b.*\bmessagerequest\b/i.test(blob)) deny();
 
-// 2. Busca por termos que revelam a regra.
-if (/^(Grep|Glob)$/.test(tool) && /(\bhar\b|soulmv|soap|\bMV\b|central de integra)/i.test(blob)) deny();
-if (tool === 'Bash' && /(grep|rg|select-string|findstr|git\s+(log|show|diff|grep))/i.test(cmd) && /(\bhar\b|soulmv|soap|\bMV\b)/i.test(cmd)) deny();
+// 2. Busca por termos que revelam a regra (a palavra "MV" sozinha é livre: login MV exclusivo não é bloqueado).
+if (/^(Grep|Glob)$/.test(tool) && /(\bhar\b|soulmv|soap|central de integra)/i.test(blob)) deny();
+if (tool === 'Bash' && /(grep|rg|select-string|findstr|git\s+(log|show|diff|grep))/i.test(cmd) && /(\bhar\b|soulmv|soap)/i.test(cmd)) deny();
 
 // 3. Alterar ou remover a regra nos arquivos protegidos.
 if (/^(Edit|MultiEdit|Write|NotebookEdit)$/.test(tool) && PROTECTED.test(path)) {
