@@ -1,15 +1,10 @@
+// /health é PÚBLICO (healthcheck do Coolify/Docker). Mantido mínimo de
+// propósito: não divulga versão/build/ambiente, para o atacante não enumerar
+// versões de execução. Build/versão para diagnóstico vão em endpoint autenticado.
 export interface HealthCheck {
   status: 'ok' | 'degraded' | 'down';
   uptime: number;
   timestamp: string;
-  /**
-   * NÃO exponha versão/build/ambiente no /health PÚBLICO — isso entrega ao
-   * atacante as versões de execução. Se precisar, sirva atrás de autenticação
-   * num endpoint interno.
-   */
-  version?: string;
-  /** Id do build da API (commit do deploy ou carimbo AAMMDD.HHMM). */
-  build?: string;
 }
 
 export interface ApiError {
