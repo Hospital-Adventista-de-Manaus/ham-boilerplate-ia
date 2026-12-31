@@ -1,4 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { HealthCheck } from '@app/shared-types';
@@ -12,6 +13,10 @@ function lerBuildArquivo(): string | undefined {
   }
 }
 
+// Isento de rate limit: healthcheck do container e monitoração batem aqui.
+// `build` é o ID de deploy do próprio app (não a versão do React/Next) e
+// alimenta o aviso de "nova versão" no front.
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
   private readonly bootedAt = Date.now();
