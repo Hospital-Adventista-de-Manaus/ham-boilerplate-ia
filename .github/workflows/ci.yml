@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# Menor privilégio: o token da workflow só lê o repositório.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -40,3 +44,8 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      # Auditoria de dependências: informa vulnerabilidades sem travar a build.
+      - name: Security audit (pnpm)
+        run: pnpm audit --audit-level high
+        continue-on-error: true

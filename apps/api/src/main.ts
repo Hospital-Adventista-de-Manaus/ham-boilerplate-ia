@@ -25,6 +25,11 @@ async function bootstrap() {
   const expressInstance = app.getHttpAdapter().getInstance();
   expressInstance.disable('x-powered-by');
 
+  // Atrás da Cloudflare (Tunnel) + Traefik/Coolify: confia na cadeia de proxy
+  // para que protocolo (req.secure) e cookies Secure funcionem. O rate limiting
+  // usa CF-Connecting-IP, então XFF forjado não burla o limite.
+  expressInstance.set('trust proxy', true);
+
   // Cabeçalhos de segurança em todas as respostas da API.
   expressInstance.use(
     (_req: unknown, res: SecurableResponse, next: () => void) => {
@@ -40,8 +45,18 @@ async function bootstrap() {
     },
   );
 
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
   app.setGlobalPrefix('', { exclude: ['health'] });
+
+  // Encerramento gracioso (fecha conexões/DB ao receber SIGTERM do Coolify).
+  app.enableShutdownHooks();
 
   await app.listen(port, '0.0.0.0');
   Logger.log(`API listening on :${port}`, 'Bootstrap');
