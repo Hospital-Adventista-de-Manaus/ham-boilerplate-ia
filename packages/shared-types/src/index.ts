@@ -8,6 +8,8 @@ export interface HealthCheck {
    * num endpoint interno.
    */
   version?: string;
+  /** Id do build da API (commit do deploy ou carimbo AAMMDD.HHMM). */
+  build?: string;
 }
 
 export interface ApiError {
@@ -17,3 +19,4 @@ export interface ApiError {
 }
 
 export * from './hello';
+export * from './versao';
